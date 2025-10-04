@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ASCII Image Generator V2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <h1>ASCII Image Generator</h1>
+    <div class="actions">
+      <button id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle Theme">🌗</button>
+    </div>
+  </header>
+  <main class="app-grid">
+    <!-- LEFT PANEL -->
+    <section class="left-panel">
+      <div id="source-wrapper" class="card">
+        <h2>Source</h2>
+        <div id="drop-zone" class="drop-zone" tabindex="0" aria-label="Image drop zone">
+          <input id="file" type="file" accept="image/*" hidden />
+          <p id="drop-text">Drag & drop image or <button type="button" id="browse-btn" class="link-btn">Browse</button></p>
+        </div>
+      </div>
+      <div id="original-preview" class="card hidden">
+        <h2>Original</h2>
+        <div class="img-box"><img id="orig-img" alt="Original" /></div>
+        <div class="file-meta"><span id="file-name"></span><button id="file-reset" class="icon-btn" title="Reset image" aria-label="Reset image">↺</button></div>
+      </div>
+
+      <div class="card form-card">
+        <!-- Row 1: Output Format & Transparent -->
+        <div class="form-row" id="row-format">
+          <label>Output Format
+            <select id="output_format">
+              <option value="png">PNG</option>
+              <option value="html">HTML</option>
+              <option value="text">Text</option>
+            </select>
+          </label>
+          <label id="transparent-wrapper" class="transparent hidden"><input type="checkbox" id="transparent" /> <span>Transparent</span></label>
+        </div>
+        <!-- Row 2: Font options -->
+        <div class="form-row" id="row-font">
+          <label>Font Name
+            <select id="font_name">
+              <option value="">(auto)</option>
+              <option value="consolas">Consolas</option>
+              <option value="courier">Courier New</option>
+              <option value="lucida">Lucida Console</option>
+              <option value="dejavu">DejaVu Sans Mono</option>
+              <option value="inconsolata">Inconsolata</option>
+              <option value="sourcecode">Source Code Pro</option>
+            </select>
+          </label>
+          <label>Font Size
+            <input type="number" id="font_size" min="6" max="72" step="1" placeholder="14" />
+          </label>
+          <label>Font Color
+            <div class="color-box-wrap">
+              <input id="glyph_color" placeholder="e.g. FF8800" />
+              <span id="glyph_color_preview" class="color-preview" title="Color preview"></span>
+            </div>
+            <span id="glyph_color_msg" class="field-note hidden" role="status" aria-live="polite"></span>
+          </label>
+        </div>
+        <div class="font-sample" id="font-sample">Sample: AaBb 123</div>
+        <!-- Row 3: Dimensions + Charset -->
+        <div class="form-row" id="row-dim-char">
+          <label>Width
+            <input type="number" id="width" min="10" placeholder="Auto" />
+          </label>
+          <label>Height
+            <input type="number" id="height" min="5" placeholder="Auto" />
+          </label>
+          <label>Charset Preset
+            <select id="charset_preset">
+              <option value="standard" data-chars="@%#*+=-:. ">standard</option>
+              <option value="dense" data-chars="$@B%8&WM#*oahkbdpqwmZ0QLCJUYXzcvunxrjt/|()1{}[]?-_+~<>i!lI;:,\"^`'. ">dense</option>
+              <option value="blocks" data-chars="█▓▒░ ">blocks</option>
+              <option value="minimal" data-chars="#:. ">minimal</option>
+              <option value="custom" data-chars="">Custom</option>
+            </select>
+          </label>
+          <label>Charset
+            <input id="charset_custom" placeholder="Auto from preset" />
+          </label>
+        </div>
+        <!-- Row 4: Other options -->
+        <div class="form-row" id="row-other">
+          <label>Contrast
+            <select id="contrast">
+              <option>low</option>
+              <option selected>medium</option>
+              <option>high</option>
+            </select>
+          </label>
+          <label>Light Scheme
+            <select id="light_scheme">
+              <option>dark</option>
+              <option>medium</option>
+              <option>light</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions-row">
+          <button id="convert-btn" class="primary" disabled>Convert</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <section class="right-panel">
+      <div class="output-toolbar">
+        <button id="fullscreen-btn" class="icon-btn" title="Fullscreen" aria-label="Fullscreen" disabled>⛶</button>
+        <button id="download-btn" class="icon-btn" title="Download" aria-label="Download" disabled>⬇</button>
+        <button id="copy-btn" class="icon-btn" title="Copy Text" aria-label="Copy" disabled>⧉</button>
+      </div>
+      <div class="output-wrapper">
+        <div id="preview" class="preview"><div id="zoom-inner"></div></div>
+        <div class="zoom-control-stack">
+          <button id="zoom-in" class="icon-btn" title="Zoom In">＋</button>
+            <button id="zoom-out" class="icon-btn" title="Zoom Out">－</button>
+            <button id="zoom-reset" class="icon-btn" title="Reset Zoom">⟳</button>
+        </div>
+      </div>
+      <div class="meta-bar">
+        <span id="meta"></span>
+        <span id="status">Idle</span>
+        <span id="zoom-level">100%</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen overlay -->
+  <div id="fs-overlay" class="fs-overlay hidden" tabindex="-1">
+    <div class="fs-bar">
+      <button id="fs-exit" class="icon-btn" title="Exit (Esc)" aria-label="Exit">✕</button>
+      <button id="fs-download" class="icon-btn" title="Download" aria-label="Download">⬇</button>
+      <span id="fs-zoom-level">100%</span>
+      <div class="fs-zoom-group">
+        <button id="fs-zoom-in" class="icon-btn" title="Zoom In">＋</button>
+        <button id="fs-zoom-out" class="icon-btn" title="Zoom Out">－</button>
+        <button id="fs-zoom-reset" class="icon-btn" title="Reset Zoom">⟳</button>
+      </div>
+    </div>
+    <div id="fs-canvas" class="fs-canvas"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
